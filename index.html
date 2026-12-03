@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High Voltage Stocks (Standalone) | Portfoliobuilder.in</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#d6ecfb;--bg2:#bfe0f7;--card:#fff;--ink:#0f2a43;--mut:#5b7a96;--blue:#1d7fd6;--blue-d:#13579a;--g:#0e9f5b;--r:#d63b3b;--line:#cfe3f3}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 28px;background:#fff;border-bottom:4px solid var(--blue);box-shadow:0 6px 0 rgba(29,127,214,.18)}
+.brand{font-size:22px;font-weight:700}.brand b{color:var(--blue)}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--mut);letter-spacing:.5px}
+h1{margin:0;font-size:20px}
+.wrap{max-width:1300px;margin:22px auto;padding:0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.btn{font:600 14px 'Space Grotesk';color:#fff;background:var(--blue);border:0;border-radius:12px;padding:10px 18px;cursor:pointer;box-shadow:0 5px 0 var(--blue-d),0 8px 14px rgba(19,87,154,.25);transition:.08s;position:relative;top:0}
+.btn:hover{filter:brightness(1.07)}
+.btn:active,.btn.on{top:4px;box-shadow:0 1px 0 var(--blue-d)}
+.btn.alt{background:#fff;color:var(--blue-d);box-shadow:0 5px 0 #9cc6e8,0 8px 14px rgba(19,87,154,.15)}
+.btn.alt.on{background:var(--blue);color:#fff;box-shadow:0 1px 0 var(--blue-d)}
+select,input{font:500 14px 'Space Grotesk';padding:9px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=number]{width:70px}
+label{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 4px 0 #a9cfeb;min-width:130px}
+.chip span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.chip b{font:600 20px 'JetBrains Mono'}
+.card{background:#fff;border-radius:16px;box-shadow:0 6px 0 #a9cfeb;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#eaf5fd;text-align:right;padding:12px 14px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0}
+td{padding:11px 14px;text-align:right;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace}
+th:first-child,td:first-child{text-align:left;font-family:'Space Grotesk';font-weight:600}
+tr:hover td{background:#f4faff}
+.up{color:var(--g)}.dn{color:var(--r)}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.pill.y{background:#dcf5e8;color:var(--g)}.pill.n{background:#fde4e4;color:var(--r)}
+.bar2{height:6px;border-radius:4px;background:#dcecf8;margin-top:4px}.bar2 i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4aa8ee,#1d7fd6)}
+#st{font-size:13px;color:var(--mut)}
+#fy{display:none;background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 5px 0 #a9cfeb;gap:10px;flex-wrap:wrap;align-items:center}
+.clk{cursor:pointer}
+#pop{display:none;position:fixed;inset:0;background:rgba(15,42,67,.45);z-index:50;align-items:center;justify-content:center;padding:14px}
+.pcard{background:#fff;border-radius:18px;box-shadow:0 8px 0 #a9cfeb,0 20px 40px rgba(15,42,67,.3);width:min(1150px,100%);padding:18px}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.ph h2{margin:0;font-size:22px}
+#cv{width:100%;height:540px;display:block;border-radius:12px;background:#f7fbff;border:2px solid var(--line)}
+.lg{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.lg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+</style></head><body>
+<header>
+ <div class="brand"><b>Portfoliobuilder.in</b><small>Indian market tools</small></div>
+ <h1>⚡ High Voltage Stocks <span style="color:var(--mut);font-weight:400;font-size:14px">· Nifty 500 · High Delivery + Trend</span></h1>
+</header>
+<div class="wrap">
+ <div class="bar">
+  <button class="btn alt on" id="bd" onclick="setMode('daily')">Daily Delivery</button>
+  <button class="btn alt" id="bw" onclick="setMode('weekly')">Weekly Delivery</button>
+  <button class="btn alt" id="bc" onclick="setMode('common')">★ Common (Both)</button>
+  <label>Top <input type="number" id="top" value="60" min="10" max="150"> by delivery %</label>
+  <label><input type="checkbox" id="all" onchange="draw()"> Show filtered-out too</label>
+  <label><input type="checkbox" id="auto"> Auto-refresh 5 min</label>
+  <button class="btn" onclick="load()">⟳ Scan Now</button>
+  <button class="btn alt" onclick="exportXls()">⬇ Export Excel</button>
+  <button class="btn alt" onclick="toggleNet()">🔌 Test Connection</button>
+ </div>
+ <div id="fy"><button class="btn" onclick="testNet()">Test connection</button><span id="nst" style="font-size:13px;color:var(--mut)"></span></div>
+ <div class="chips" id="chips"></div>
+ <div class="card"><table><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Press “Scan Now”…</td></tr></tbody></table></div>
+ <p id="st"></p>
+</div>
+<div id="pop" onclick="if(event.target==this)closeChart()"><div class="pcard">
+ <div class="ph"><h2 id="pt"></h2><span id="pp" style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mut)"></span>
+  <button class="btn alt on" id="td" onclick="chartTab('daily')">Daily</button><button class="btn alt" id="tw" onclick="chartTab('weekly')">Weekly</button>
+  <button class="btn" style="margin-left:auto" onclick="closeChart()">✕ Close</button></div>
+ <canvas id="cv"></canvas>
+ <div class="lg"><span><i style="background:#f59e0b"></i>EMA 20</span><span><i style="background:#7c3aed"></i>EMA 50</span>
+  <span><i style="background:#0e9f5b"></i>Supertrend (up)</span><span><i style="background:#d63b3b"></i>Supertrend (down)</span>
+  <span style="color:#13579a">▲ 20 EMA crosses above 50 EMA</span><span>Volume at bottom · hover for values · Esc to close</span></div>
+</div></div>
+<script>
+/* ============================================================
+   SET YOUR OWN CLOUDFLARE WORKER ADDRESS HERE (keep ?url={url} at the end)
+   Example:  https://hv-proxy.YOURNAME.workers.dev/?url={url}
+   ============================================================ */
+const WORKER_URL='https://myproxy.bmjguwahati.workers.dev/?url={url}';
+const $=s=>document.querySelector(s);let mode='daily',DD=null,DW=null;
+const f=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sg=n=>(n>0?'+':'')+n+'%';
+function setMode(m){mode=m;['d','w','c'].forEach(k=>$('#b'+k).classList.toggle('on',k==m[0]));draw()}
+const get=m=>scan(m,Math.max(10,Math.min(150,+$('#top').value||60)));
+async function load(){
+ $('#st').textContent='Scanning daily & weekly… (first run downloads NSE data & candles, ~1-2 min)';
+ try{DD=await get('daily');DW=await get('weekly');draw()}
+ catch(e){$('#st').textContent='Error: '+e+'  — click 🔌 Test Connection to see which step fails.'}
+}
+function common(){
+ if(!DD||!DW)return[];
+ const w=Object.fromEntries(DW.rows.filter(r=>r.ok).map(r=>[r.symbol,r]));
+ return DD.rows.filter(r=>r.ok&&w[r.symbol]).map(r=>({symbol:r.symbol,ltp:r.ltp,dchg:r.chg,wchg:w[r.symbol].chg,ddel:r.deliv_pct,wdel:w[r.symbol].deliv_pct,ema20:r.ema20,ema50:r.ema50,st:r.st}))
+  .sort((a,b)=>(b.ddel+b.wdel)-(a.ddel+a.wdel));
+}
+function draw(){
+ if(!DD||!DW)return;
+ const C=common(),dt=DD.delivery_dates[0],wd=DW.delivery_dates;
+ $('#chips').innerHTML=[['Universe',DD.universe],['Daily passed',DD.passed+' / '+DD.pool],['Weekly passed',DW.passed+' / '+DW.pool],['Common in both',C.length],['Delivery data',dt]]
+  .map(x=>`<div class="chip"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ const hd=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+ if(mode=='common'){
+  $('#th').innerHTML=hd(['Stock','LTP','D-Chg %','W-Chg %','Daily Deliv %','Weekly Deliv %','EMA 20','EMA 50','Supertrend','Signal']);
+  $('#tb').innerHTML=C.length?C.map(r=>`<tr class="clk" onclick="openChart('${r.symbol}')"><td>${r.symbol}</td><td>${f(r.ltp)}</td>
+   <td class="${r.dchg>=0?'up':'dn'}">${sg(r.dchg)}</td><td class="${r.wchg>=0?'up':'dn'}">${sg(r.wchg)}</td>
+   <td>${r.ddel}%<div class="bar2"><i style="width:${r.ddel}%"></i></div></td><td>${r.wdel}%<div class="bar2"><i style="width:${r.wdel}%"></i></div></td>
+   <td class="up">${f(r.ema20)}</td><td class="up">${f(r.ema50)}</td><td class="up">${f(r.st)}</td><td><span class="pill y">DAILY + WEEKLY</span></td></tr>`).join('')
+   :'<tr><td colspan="10" class="empty">No stock is in both lists right now.</td></tr>';
+ }else{
+  const D=mode=='daily'?DD:DW,rows=D.rows.filter(r=>$('#all').checked||r.ok);
+  $('#th').innerHTML=hd(['Stock','LTP',mode=='daily'?'D-Chg %':'W-Chg %','Delivered %','Traded','EMA 20','EMA 50','Supertrend','Signal']);
+  const pill=(v,t)=>`<span class="pill ${v?'y':'n'}">${t}</span>`;
+  $('#tb').innerHTML=rows.length?rows.map(r=>`<tr class="clk" onclick="openChart('${r.symbol}')" style="${r.ok?'':'opacity:.55'}"><td>${r.symbol}</td><td>${f(r.ltp)}</td>
+   <td class="${r.chg>=0?'up':'dn'}">${sg(r.chg)}</td>
+   <td>${r.deliv_pct}%<div class="bar2"><i style="width:${r.deliv_pct}%"></i></div></td><td>${r.traded.toLocaleString('en-IN')}</td>
+   <td class="${r.ltp>r.ema20?'up':'dn'}">${f(r.ema20)}</td><td class="${r.ltp>r.ema50?'up':'dn'}">${f(r.ema50)}</td>
+   <td class="${r.st_up?'up':'dn'}">${f(r.st)}</td>
+   <td>${r.ok?pill(1,'HIGH VOLTAGE'):pill(0,[!r.c_chg&&'Chg',!r.c_ema&&'EMA',!r.st_up&&'ST'].filter(Boolean).join('·')+' ✗')}</td></tr>`).join('')
+   :'<tr><td colspan="9" class="empty">No stock passes every filter right now.</td></tr>';
+ }
+ $('#st').textContent=`Updated ${DD.updated} · Prices: ${DD.source} · Daily delivery: ${dt} · Weekly delivery: ${wd[wd.length-1]} to ${wd[0]} · Supertrend (10,3) on daily candles`;
+}
+function exportXls(){
+ if(!DD||!DW)return alert('Run a scan first');
+ const C=common().map(r=>({Stock:r.symbol,LTP:r.ltp,'D-Chg %':r.dchg,'W-Chg %':r.wchg,'Daily Deliv %':r.ddel,'Weekly Deliv %':r.wdel,'EMA 20':r.ema20,'EMA 50':r.ema50,Supertrend:r.st}));
+ const m=d=>d.rows.map(r=>({Stock:r.symbol,LTP:r.ltp,'Chg %':r.chg,'Delivered %':r.deliv_pct,Traded:r.traded,Delivered:r.delivered,'EMA 20':r.ema20,'EMA 50':r.ema50,Supertrend:r.st,'Supertrend Up':r.st_up?'Yes':'No','High Voltage':r.ok?'Yes':'No'}));
+ const name='HighVoltage_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+ if(!window.XLSX){ // offline fallback: CSV of common list
+  const k=Object.keys(C[0]||{Stock:1}),csv=[k.join(',')].concat(C.map(r=>k.map(x=>r[x]).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name+'.csv';a.click();return}
+ const wb=XLSX.utils.book_new();
+ [['Common',C],['Daily',m(DD)],['Weekly',m(DW)]].forEach(([n,d])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),n));
+ XLSX.writeFile(wb,name+'.xlsx');
+}
+/* ===== Standalone engine (no Python): NSE bhavcopy + Yahoo candles via CORS routes ===== */
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const PX=[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
+PX.push(u=>'https://thingproxy.freeboard.io/fetch/'+u);['corsproxy','allorigins','codetabs','thingproxy'].forEach((n,i)=>PX[i].n=n);
+function mkRoutes(){const r=[];let c=WORKER_URL.trim();if(/YOUR/i.test(c))c='';if(c&&!c.includes('{url}'))c=/url=/.test(c)?c.replace(/url=.*$/,'url={url}'):c.replace(/\/?$/,'/?url={url}');
+ if(c){const f=u=>c.replace('{url}',encodeURIComponent(u));f.n='your proxy';r.push(f)}
+ const d=u=>u;d.n='direct';return r.concat([d],PX)}
+let ROUTES=mkRoutes(),PREF=null;
+async function xf(url,o={}){
+ const order=PREF?[PREF].concat(ROUTES.filter(f=>f!==PREF)):ROUTES,E=[];
+ for(const f of order){
+  try{const fu=f(url),r=await fetch(fu,{cache:'no-store'});
+   if(!r.ok){let b='';try{b=(await r.text()).slice(0,60)}catch(e){}E.push(f.n+': HTTP '+r.status+(b?' '+b:'')+(f.n=='your proxy'?' [called '+fu.slice(0,170)+']':''));if(f===PREF&&r.status==404)throw 'missing';continue}
+   const x=await r.text();if(o.ok&&!o.ok(x)){E.push(f.n+': bad data');if(f===PREF)throw 'missing';continue}
+   const v=o.json?JSON.parse(x):x;PREF=f;return v}
+  catch(e){if(e==='missing')throw e;E.push(f.n+': '+(e&&e.message?e.message:e))}
+ }
+ throw 'Could not load '+url.split('/').pop().split('?')[0]+' → '+E.join(' | ')+'. Check WORKER_URL at the top of the script (cf-worker.js).';
+}
+const csvl=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(x=>x.trim())};
+const NIFTY=['https://archives.nseindia.com/content/indices/ind_nifty500list.csv','https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv'];
+let UNI=null;
+async function universe(){
+ if(UNI)return UNI;let err;
+ for(const u of NIFTY){try{const t=await xf(u,{ok:t=>t.includes('Symbol')}),L=t.trim().split(/\r?\n/),i=csvl(L[0]).indexOf('Symbol');
+  const s=new Set(L.slice(1).map(l=>csvl(l)[i]).filter(Boolean));if(s.size>400){UNI=s;return s}}catch(e){err=e}}
+ throw 'Could not download Nifty 500 list ('+err+')';
+}
+let LASTERR='';const BH={},pad=n=>String(n).padStart(2,'0'),dmy=d=>pad(d.getDate())+pad(d.getMonth()+1)+d.getFullYear();
+const nice=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+function parseBhav(t){
+ const L=t.trim().split(/\r?\n/),h=csvl(L[0]),iS=h.indexOf('SYMBOL'),iE=h.indexOf('SERIES'),iT=h.indexOf('TTL_TRD_QNTY'),iD=h.indexOf('DELIV_QTY'),m=new Map();
+ for(let i=1;i<L.length;i++){const c=L[i].split(',').map(x=>x.trim());if(c[iE]!='EQ'||!UNI.has(c[iS]))continue;
+  const t=parseFloat(c[iT]),d=parseFloat(c[iD]);if(t>0&&d>=0)m.set(c[iS],[t,d])}
+ return m;
+}
+async function bhav(d){
+ const k=dmy(d),c=BH[k];if(c&&(c.v||Date.now()-c.at<6e5))return c.v;
+ let v=null;
+ try{const t=await xf('https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_'+k+'.csv',{ok:t=>t.slice(0,300).includes('SYMBOL')});v=parseBhav(t)}catch(e){if(e!=='missing')LASTERR=e}
+ BH[k]={at:Date.now(),v};return v;
+}
+async function sessions(n){
+ const got=[];let d=new Date();
+ for(let i=0;i<25&&got.length<n;i++,d=new Date(d-864e5)){const w=d.getDay();if(w==0||w==6)continue;const b=await bhav(d);if(b)got.push([d,b])}
+ return got;
+}
+const BARS={};
+async function getBars(sym){
+ const c=BARS[sym];if(c&&Date.now()-c.at<6e4)return c.bars;
+ let j,er;for(const h of['query1','query2']){try{j=await xf('https://'+h+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'.NS?range=2y&interval=1d',{json:1});break}catch(e){er=e}}
+ if(!j)throw er;
+ const r=j.chart.result[0],q=r.indicators.quote[0],m=new Map();
+ r.timestamp.forEach((t,i)=>{if(q.close[i]!=null)m.set(new Date((t+19800)*1000).toISOString().slice(0,10),[0,q.open[i],q.high[i],q.low[i],q.close[i],q.volume[i]||0])});
+ const bars=[...m.entries()].map(([d,b])=>{b[0]=d;return b});
+ BARS[sym]={at:Date.now(),bars};return bars;
+}
+async function pmap(a,k,fn){const out=new Array(a.length);let i=0;await Promise.all(Array.from({length:k},async()=>{while(i<a.length){const j=i++;out[j]=await fn(a[j],j)}}));return out}
+function emaS(v,n){const o=Array(v.length).fill(null);if(v.length<n)return o;let e=v.slice(0,n).reduce((a,b)=>a+b)/n;o[n-1]=e;const k=2/(n+1);for(let i=n;i<v.length;i++){e=v[i]*k+e*(1-k);o[i]=e}return o}
+function stS(h,l,c,p=10,m=3){
+ const n=c.length,st=Array(n).fill(null),up=Array(n).fill(null);if(n<=p)return[st,up];
+ const tr=c.map((_,i)=>i?Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])):h[0]-l[0]),atr=Array(n).fill(0);
+ atr[p-1]=tr.slice(0,p).reduce((a,b)=>a+b)/p;for(let i=p;i<n;i++)atr[i]=(atr[i-1]*(p-1)+tr[i])/p;
+ let u=true,fub=0,flb=0;
+ for(let i=p-1;i<n;i++){const hl=(h[i]+l[i])/2,ub=hl+m*atr[i],lb=hl-m*atr[i];
+  if(i==p-1){fub=ub;flb=lb}else{fub=(ub<fub||c[i-1]>fub)?ub:fub;flb=(lb>flb||c[i-1]<flb)?lb:flb;if(u&&c[i]<flb)u=false;else if(!u&&c[i]>fub)u=true}
+  st[i]=u?flb:fub;up[i]=u}
+ return[st,up];
+}
+const r2=x=>x==null?null:Math.round(x*100)/100;
+function analyse(B,mode){
+ if(B.length<60)return null;
+ const c=B.map(b=>b[4]),h=B.map(b=>b[2]),l=B.map(b=>b[3]),n=c.length,back=mode=='daily'?1:5,chg=(c[n-1]/c[n-1-back]-1)*100,
+  e20=emaS(c,20)[n-1],e50=emaS(c,50)[n-1],S=stS(h,l,c);
+ return{ltp:r2(c[n-1]),chg:r2(chg),ema20:r2(e20),ema50:r2(e50),st:r2(S[0][n-1]),st_up:S[1][n-1],c_chg:chg>0,c_ema:c[n-1]>e20&&c[n-1]>e50};
+}
+async function scan(mode,top){
+ const uni=await universe(),sess=await sessions(mode=='weekly'?5:1);
+ if(!sess.length)throw 'NSE bhavcopy not reachable / not yet published ('+LASTERR+')';
+ const agg={};sess.forEach(([_,b])=>b.forEach((v,s)=>{const a=agg[s]||(agg[s]=[0,0]);a[0]+=v[0];a[1]+=v[1]}));
+ const pool=Object.entries(agg).map(([s,a])=>[s,a[0],a[1],a[1]/a[0]*100]).sort((a,b)=>b[3]-a[3]).slice(0,top);
+ let done=0,fe='';
+ const res=await pmap(pool,6,async p=>{try{const a=analyse(await getBars(p[0]),mode);
+  $('#st').textContent='Fetching '+mode+' candles '+(++done)+'/'+pool.length+'…';return a}catch(e){done++;fe=fe||String(e);return null}});
+ const rows=[];pool.forEach((p,i)=>{const a=res[i];if(!a)return;
+  Object.assign(a,{symbol:p[0],traded:Math.round(p[1]),delivered:Math.round(p[2]),deliv_pct:r2(p[3])});a.ok=a.c_chg&&a.c_ema&&a.st_up;rows.push(a)});
+ if(!rows.length)throw 'Candle data could not be fetched: '+fe;
+ return{rows,universe:uni.size,pool:pool.length,passed:rows.filter(r=>r.ok).length,delivery_dates:sess.map(s=>nice(s[0])),source:'Yahoo Finance (browser)',updated:new Date().toLocaleTimeString('en-GB')};
+}
+function build(B,keep){
+ const col=i=>B.map(b=>b[i]),c=col(4),h=col(2),l=col(3),e20=emaS(c,20),e50=emaS(c,50),S=stS(h,l,c),x=[];
+ for(let i=1;i<c.length;i++)if(e20[i-1]!=null&&e50[i-1]!=null&&e20[i]!=null&&e50[i]!=null&&e20[i-1]<=e50[i-1]&&e20[i]>e50[i])x.push(i);
+ const s0=Math.max(0,c.length-keep),r=a=>a.slice(s0).map(r2);
+ return{t:col(0).slice(s0),o:r(col(1)),h:r(h),l:r(l),c:r(c),v:col(5).slice(s0),e20:r(e20),e50:r(e50),st:r(S[0]),up:S[1].slice(s0),x:x.filter(i=>i>=s0).map(i=>i-s0)};
+}
+function weekly(B){
+ const m=new Map();
+ B.forEach(b=>{const d=new Date(b[0]+'T00:00:00Z'),mon=new Date(d-((d.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);if(!m.has(mon))m.set(mon,[]);m.get(mon).push(b)});
+ return[...m.values()].map(g=>[g[g.length-1][0],g[0][1],Math.max(...g.map(z=>z[2])),Math.min(...g.map(z=>z[3])),g[g.length-1][4],g.reduce((a,z)=>a+z[5],0)]);
+}
+async function chartData(sym){const B=await getBars(sym);return{symbol:sym,daily:build(B,220),weekly:build(weekly(B),104)}}
+
+function toggleNet(){const e=$('#fy');const open=e.style.display=='flex';e.style.display=open?'none':'flex';if(!open)testNet()}
+if(ROUTES[0].n!=='your proxy'){const w=document.createElement('div');
+ w.style.cssText='background:#fff3cd;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#7a5a00;box-shadow:0 3px 0 #ecd58a';
+ w.innerHTML='⚠ No Worker URL set — using free public routes (often blocked). Edit <b>WORKER_URL</b> at the top of this file’s script with your own Cloudflare Worker address.';
+ document.querySelector('.wrap').prepend(w)}
+async function testNet(){
+ const n=$('#nst'),out=[],show=()=>n.textContent=out.join('   ');n.textContent='Testing…';
+ try{UNI=null;await universe();out.push('✅ Nifty list ('+UNI.size+')')}catch(e){out.push('❌ Nifty list: '+e);show();return}
+ show();LASTERR='';
+ try{const x=await sessions(1);out.push(x.length?'✅ Delivery data '+nice(x[0][0]):'❌ Delivery data: '+(LASTERR||'no bhavcopy found'))}catch(e){out.push('❌ Delivery data: '+e)}
+ show();
+ try{const b=await getBars('RELIANCE');out.push('✅ Candles ('+b.length+' bars)')}catch(e){out.push('❌ Candles: '+e)}
+ show();
+}
+let CH=null,ctab='daily',cidx=-1;
+async function openChart(sym){
+ $('#pop').style.display='flex';$('#pt').textContent=sym;$('#pp').textContent='Loading chart…';CH=null;
+ const cv=$('#cv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+ try{CH=await chartData(sym);chartTab(ctab)}
+ catch(e){$('#pp').textContent='Error: '+e}
+}
+function chartTab(t){ctab=t;$('#td').classList.toggle('on',t=='daily');$('#tw').classList.toggle('on',t=='weekly');
+ if(!CH)return;const d=CH[t];$('#pp').textContent=`LTP ${f(d.c[d.c.length-1])} · ${t=='daily'?'Daily':'Weekly'} candles · ${d.x.length} bullish 20/50 cross(es) shown`;cidx=-1;drawChart()}
+function closeChart(){$('#pop').style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeChart()});
+window.addEventListener('resize',()=>{if(CH&&$('#pop').style.display=='flex')drawChart()});
+$('#cv').onmousemove=e=>{if(!CH)return;const r=e.target.getBoundingClientRect(),n=CH[ctab].c.length;
+ cidx=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left-8)/((r.width-72)/n))));drawChart()};
+$('#cv').onmouseleave=()=>{cidx=-1;if(CH)drawChart()};
+function drawChart(){
+ const cv=$('#cv'),d=CH[ctab],dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const G='#0e9f5b',Rd='#d63b3b',L=8,R=64,T=22,B=24,vh=Math.round(H*.2),ph=H-T-B-vh-10,n=d.c.length,cw=(W-L-R)/n;
+ const vals=[...d.h,...d.l,...d.e20,...d.e50,...d.st].filter(x=>x!=null);
+ let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.05;lo-=pd;hi+=pd;
+ const X=i=>L+cw*(i+.5),Y=v=>T+(hi-v)/(hi-lo)*ph,vm=Math.max(...d.v)||1,fmt=x=>x==null?'-':f(x);
+ g.font='11px JetBrains Mono, monospace';g.textBaseline='middle';g.lineWidth=1;
+ g.strokeStyle='#dbeaf6';g.fillStyle='#5b7a96';g.textAlign='left';
+ for(let k=0;k<=5;k++){const v=lo+(hi-lo)*k/5,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(f(v),W-R+6,y)}
+ g.textAlign='center';const sp=Math.ceil(n/7);for(let i=0;i<n;i+=sp)g.fillText(d.t[i].slice(2),X(i),H-B/2);
+ for(let i=0;i<n;i++){const hgt=vh*d.v[i]/vm;g.fillStyle=d.c[i]>=d.o[i]?'rgba(14,159,91,.35)':'rgba(214,59,59,.35)';g.fillRect(X(i)-cw*.35,H-B-hgt,Math.max(1,cw*.7),hgt)}
+ for(let i=0;i<n;i++){const up=d.c[i]>=d.o[i],col=up?G:Rd,x=X(i);g.strokeStyle=g.fillStyle=col;
+  g.beginPath();g.moveTo(x,Y(d.h[i]));g.lineTo(x,Y(d.l[i]));g.stroke();
+  const y1=Y(Math.max(d.o[i],d.c[i])),y2=Y(Math.min(d.o[i],d.c[i]));g.fillRect(x-cw*.35,y1,Math.max(1,cw*.7),Math.max(1,y2-y1))}
+ const line=(a,col)=>{g.beginPath();g.strokeStyle=col;g.lineWidth=1.8;let s=false;a.forEach((v,i)=>{if(v==null){s=false;return}s?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));s=true});g.stroke()};
+ line(d.e20,'#f59e0b');line(d.e50,'#7c3aed');
+ g.lineWidth=2.2;for(let i=1;i<n;i++){if(d.st[i]==null||d.st[i-1]==null||d.up[i]!=d.up[i-1])continue;
+  g.beginPath();g.strokeStyle=d.up[i]?G:Rd;g.moveTo(X(i-1),Y(d.st[i-1]));g.lineTo(X(i),Y(d.st[i]));g.stroke()}
+ d.x.forEach(i=>{const x=X(i),y=Y(d.l[i])+14;g.fillStyle='#1d7fd6';g.beginPath();g.moveTo(x,y-9);g.lineTo(x-7,y+5);g.lineTo(x+7,y+5);g.closePath();g.fill();
+  g.fillStyle='#13579a';g.textAlign='center';g.fillText('20↑50',x,y+17)});
+ if(cidx>=0){const i=cidx,x=X(i);g.strokeStyle='rgba(29,127,214,.6)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke();g.setLineDash([]);
+  g.fillStyle='#0f2a43';g.textAlign='left';
+  g.fillText(`${d.t[i]}  O ${fmt(d.o[i])} H ${fmt(d.h[i])} L ${fmt(d.l[i])} C ${fmt(d.c[i])}  Vol ${d.v[i].toLocaleString('en-IN')}  EMA20 ${fmt(d.e20[i])}  EMA50 ${fmt(d.e50[i])}  ST ${fmt(d.st[i])}`,L+2,10)}
+}
+setInterval(()=>{if($('#auto').checked&&DD)load()},300000);
+load();
+</script></body></html>
