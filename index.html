@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>High Voltage Stocks (Standalone) | Portfoliobuilder.in</title>
+<title>AK's High Voltage Stocks | Portfoliobuilder.in</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -48,8 +48,8 @@ tr:hover td{background:#f4faff}
 .empty{padding:40px;text-align:center;color:var(--mut)}
 </style></head><body>
 <header>
- <div class="brand"><b>Portfoliobuilder.in</b><small>Indian market tools</small></div>
- <h1>⚡ High Voltage Stocks <span style="color:var(--mut);font-weight:400;font-size:14px">· Nifty 500 · High Delivery + Trend</span></h1>
+ <div class="brand"><b>Portfoliobuilder.in</b><small>AI Scanner</small></div>
+ <h1>⚡ AK's High Voltage Stocks <span style="color:var(--mut);font-weight:400;font-size:14px">· Nifty 500 </span></h1>
 </header>
 <div class="wrap">
  <div class="bar">
@@ -60,8 +60,6 @@ tr:hover td{background:#f4faff}
   <label><input type="checkbox" id="all" onchange="draw()"> Show filtered-out too</label>
   <label><input type="checkbox" id="auto"> Auto-refresh 5 min</label>
   <button class="btn" onclick="load()">⟳ Scan Now</button>
-  <button class="btn alt" onclick="exportXls()">⬇ Export Excel</button>
-  <button class="btn alt" onclick="toggleNet()">🔌 Test Connection</button>
  </div>
  <div id="fy"><button class="btn" onclick="testNet()">Test connection</button><span id="nst" style="font-size:13px;color:var(--mut)"></span></div>
  <div class="chips" id="chips"></div>
